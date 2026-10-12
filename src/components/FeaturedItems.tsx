@@ -104,28 +104,28 @@ export default function FeaturedItems({ onOrderClick }: FeaturedItemsProps) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {items.map((item) => (
             <div key={item.id}
               className="group bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer"
               onClick={() => handleItemClick(item)}>
-              <div className="h-44 flex items-center justify-center relative overflow-hidden"
+              <div className="h-32 sm:h-44 flex items-center justify-center relative overflow-hidden"
                 style={{background: 'linear-gradient(135deg, #FFF7F4, #FFF0EA)'}}>
                 {item.image_url ? (
                   <img src={item.image_url} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                 ) : (
-                  <span className="text-6xl group-hover:scale-110 transition-transform duration-300">
+                  <span className="text-5xl sm:text-6xl group-hover:scale-110 transition-transform duration-300">
                     {getEmoji(item.name)}
                   </span>
                 )}
               </div>
-              <div className="p-4">
-                <h3 className="font-bold text-gray-900 mb-1">{item.name}</h3>
-                <p className="text-sm text-gray-500 mb-4 leading-relaxed line-clamp-2">
+              <div className="p-3 sm:p-4">
+                <h3 className="font-bold text-sm sm:text-base leading-snug text-gray-900 mb-1">{item.name}</h3>
+                <p className="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4 leading-relaxed line-clamp-1 sm:line-clamp-2">
                   {item.description || 'Freshly prepared to order'}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="text-lg font-bold" style={{color: 'var(--color-primary)'}}>
+                  <span className="text-base sm:text-lg font-bold" style={{color: 'var(--color-primary)'}}>
                     ${(item.base_price ?? item.price).toFixed(2)}
                   </span>
                   <button

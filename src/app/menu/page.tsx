@@ -133,10 +133,10 @@ export default function MenuPage() {
         {/* Items */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           {loading ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
               {[...Array(8)].map((_, i) => (
                 <div key={i} className="bg-white rounded-2xl overflow-hidden animate-pulse">
-                  <div className="h-44 bg-gray-200" />
+                  <div className="h-32 sm:h-44 bg-gray-200" />
                   <div className="p-4 space-y-2">
                     <div className="h-4 bg-gray-200 rounded w-3/4" />
                     <div className="h-3 bg-gray-200 rounded w-full" />
@@ -151,36 +151,36 @@ export default function MenuPage() {
               <p className="text-gray-400">Menu items will appear here once added from the admin panel.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
               {filteredItems.map(item => (
                 <div key={item.id}
                   onClick={() => setSelectedProduct(toProduct(item))}
                   className="bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 cursor-pointer group">
-                  <div className="h-44 flex items-center justify-center relative overflow-hidden"
+                  <div className="h-32 sm:h-44 flex items-center justify-center relative overflow-hidden"
                     style={{background: 'linear-gradient(135deg, #FFF7F4, #FFF0EA)'}}>
                     {item.image_url ? (
                       <img src={item.image_url} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                     ) : (
-                      <span className="text-6xl group-hover:scale-110 transition-transform duration-300">
+                      <span className="text-5xl sm:text-6xl group-hover:scale-110 transition-transform duration-300">
                         {getEmoji(item.name)}
                       </span>
                     )}
                     <div className="absolute top-2 left-2 flex flex-col gap-1">
                       {item.is_popular && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold" style={{background:'#F26A1B', color: '#FFFFFF'}}>⭐ Popular</span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold" style={{background:'#F26A1B', color: '#FFFFFF'}}>⭐ Popular</span>
                       )}
                       {item.is_special && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-semibold" style={{background:'#22c55e', color:'white'}}>🎯 Special</span>
+                        <span className="px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold" style={{background:'#22c55e', color:'white'}}>🎯 Special</span>
                       )}
                     </div>
                   </div>
-                  <div className="p-4">
-                    <h3 className="font-bold text-gray-900 mb-1">{item.name}</h3>
-                    <p className="text-sm text-gray-500 mb-4 leading-relaxed line-clamp-2">
+                  <div className="p-3 sm:p-4">
+                    <h3 className="font-bold text-sm sm:text-base leading-snug text-gray-900 mb-1">{item.name}</h3>
+                    <p className="text-xs sm:text-sm text-gray-500 mb-3 sm:mb-4 leading-relaxed line-clamp-1 sm:line-clamp-2">
                       {item.description || 'Freshly prepared to order'}
                     </p>
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-bold" style={{color: 'var(--color-primary)'}}>
+                      <span className="text-base sm:text-lg font-bold" style={{color: 'var(--color-primary)'}}>
                         ${item.price.toFixed(2)}
                       </span>
                       <button className="w-8 h-8 rounded-full text-white flex items-center justify-center text-lg font-bold hover:scale-110 transition-transform"
