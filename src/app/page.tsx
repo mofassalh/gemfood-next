@@ -3,7 +3,6 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { RESTAURANT_ID } from '@/lib/restaurant'
-import LocationPopup from '@/components/LocationPopup'
 import Navbar from '@/components/Navbar'
 import HeroSection from '@/components/HeroSection'
 import FeaturedItems from '@/components/FeaturedItems'
@@ -11,9 +10,7 @@ import ReviewsSection from '@/components/ReviewsSection'
 import Footer from '@/components/Footer'
 
 export default function Home() {
-  const [showLocationPopup, setShowLocationPopup] = useState(false)
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null)
-  const [locationCount, setLocationCount] = useState<number | null>(null)
   const router = useRouter()
 
   useEffect(() => {
@@ -28,10 +25,9 @@ export default function Home() {
       .eq('is_active', true)
       .eq('restaurant_id', RESTAURANT_ID)
       .then(({ data }) => {
-        if (!data) return
-        setLocationCount(data.length)
-        // If only 1 location, auto-select it
-        if (data.length === 1 && !localStorage.getItem('selectedLocationId')) {
+        // Gem Food has a single location: always use it, never ask the customer
+        if (!data || data.length === 0) return
+        if (localStorage.getItem('selectedLocationId') !== String(data[0].id)) {
           localStorage.setItem('selectedLocationId', data[0].id)
           localStorage.setItem('selectedLocationName', data[0].name)
           setSelectedLocation(data[0].name)
@@ -40,21 +36,6 @@ export default function Home() {
   }, [])
 
   const handleOrderClick = () => {
-    const locationId = localStorage.getItem('selectedLocationId')
-    if (locationId) {
-      router.push('/menu')
-    } else if (locationCount === 1) {
-      router.push('/menu')
-    } else {
-      setShowLocationPopup(true)
-    }
-  }
-
-  const handleLocationSelect = (locationId: string, locationName: string) => {
-    setSelectedLocation(locationName)
-    setShowLocationPopup(false)
-    localStorage.setItem('selectedLocationId', locationId)
-    localStorage.setItem('selectedLocationName', locationName)
     router.push('/menu')
   }
 
@@ -62,18 +43,12 @@ export default function Home() {
     <main className="min-h-screen bg-white">
       <Navbar
         selectedLocation={selectedLocation}
-        onLocationClick={() => locationCount === 1 ? null : setShowLocationPopup(true)}
+        onLocationClick={() => {}}
       />
       <HeroSection onOrderClick={handleOrderClick} />
       <FeaturedItems onOrderClick={handleOrderClick} />
       <ReviewsSection />
       <Footer />
-      {showLocationPopup && locationCount !== 1 && (
-        <LocationPopup
-          onSelect={handleLocationSelect}
-          onClose={() => setShowLocationPopup(false)}
-        />
-      )}
     </main>
   )
 }
