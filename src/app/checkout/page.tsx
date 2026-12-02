@@ -31,6 +31,7 @@ export default function CheckoutPage() {
     name: '', phone: '', email: '',
     address: '', suburb: '', postcode: '', notes: '',
   })
+  const [hours, setHours] = useState({ open: '11:00', close: '23:00' })
   const router = useRouter()
   const { items, getSubtotal, getGST, getTotal, clearCart } = useCartStore()
 
@@ -47,6 +48,11 @@ export default function CheckoutPage() {
     // ZIP codes the restaurant delivers to (managed in Admin > Delivery > Zones)
     supabaseClient.from('delivery_zones').select('*').eq('is_active', true).eq('restaurant_id', RESTAURANT_ID).then(({ data }) => {
       if (data) setZones(data)
+    })
+    supabaseClient.from('settings').select('key, value').in('key', ['open_time', 'close_time']).eq('restaurant_id', RESTAURANT_ID).then(({ data }) => {
+      const m: any = {}
+      data?.forEach((r: any) => { m[r.key] = r.value })
+      setHours({ open: m.open_time || '11:00', close: m.close_time || '23:00' })
     })
     supabaseClient.from('settings').select('value').eq('key', 'delivery_fee').eq('restaurant_id', RESTAURANT_ID).single().then(({ data }) => {
       if (data?.value) setDeliveryFee(parseFloat(data.value))
@@ -162,11 +168,21 @@ export default function CheckoutPage() {
   }
   const finalTotal = Math.max(0, getTotal() + deliveryFeeVal - getDiscount())
 
+  // Orders only while the restaurant is open (Florida time). Hours come from
+  // settings open_time / close_time (24h "HH:MM"), default 11:00 to 23:00.
+  const toMin = (t: string) => { const [h, m] = (t || '').split(':').map(Number); return (h || 0) * 60 + (m || 0) }
+  const nowParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date())
+  const nowMin = Number(nowParts.find(p => p.type === 'hour')?.value) * 60 + Number(nowParts.find(p => p.type === 'minute')?.value)
+  const openMin = toMin(hours.open), closeMin = toMin(hours.close)
+  const isOpen = closeMin > openMin ? nowMin >= openMin && nowMin < closeMin : nowMin >= openMin || nowMin < closeMin
+  const fmt = (t: string) => { const m = toMin(t); const h = Math.floor(m / 60) % 24; return `${h % 12 || 12}${m % 60 ? ':' + String(m % 60).padStart(2, '0') : ''} ${h < 12 ? 'AM' : 'PM'}` }
+
   const handleOrderPlace = async () => {
     setLoading(true)
     const supabase = createClient()
     const locationName = localStorage.getItem('selectedLocationName') || ''
-    const orderNumber = `#${Math.floor(10000 + Math.random() * 90000)}`
+    // Time based so two orders don't get the same number
+    const orderNumber = `#${String(Math.floor(Date.now() / 1000) % 1000000).padStart(6, '0')}${Math.floor(Math.random() * 10)}`
     const orderItems = items.map(item => ({
       id: item.productId,
       name: item.name,
@@ -196,17 +212,25 @@ export default function CheckoutPage() {
       notes: form.notes,
       user_id: userData.user?.id || null,
       restaurant_id: RESTAURANT_ID,
-      payment_status: 'paid',
+      // Price, total and payment status are set by the database (supabase/order-protection.sql)
     }
     const { error } = await supabase.from('orders').insert(orderData)
 
     if (error) {
-      alert('Something went wrong. Please try again.')
+      const msg = error.message || ''
+      const reasons: Record<string, string> = {
+        delivery_zip_not_served: "Sorry, we don't deliver to this ZIP code yet. Please choose pickup.",
+        delivery_disabled: 'Delivery is not available right now. Please choose pickup.',
+        coupon_invalid: 'This coupon is no longer valid. Please remove it and try again.',
+        coupon_min_order: 'Your order is below the minimum for this coupon.',
+        coupon_already_used: 'You have already used this coupon.',
+        order_item_unavailable: 'An item in your cart is no longer available. Please update your cart.',
+        order_option_invalid: 'An item option in your cart has changed. Please remove the item and add it again.',
+      }
+      const key = Object.keys(reasons).find(k => msg.includes(k))
+      alert(key ? reasons[key] : 'Something went wrong. Please try again.')
       setLoading(false)
       return
-    }
-    if (coupon) {
-      await supabase.rpc('use_promotion', { p_id: coupon.id })
     }
     // Send confirmation email
     try {
@@ -377,11 +401,16 @@ export default function CheckoutPage() {
                   {couponError && <p className="text-xs mt-2" style={{ color: '#dc2626' }}>{couponError}</p>}
                 </div>
 
-                <button onClick={() => setStep(2)} disabled={!form.name || !form.phone || !form.email || !deliveryReady}
+                <button onClick={() => setStep(2)} disabled={!form.name || !form.phone || !form.email || !deliveryReady || !isOpen}
                   className="w-full py-4 rounded-full text-white font-semibold transition-all hover:shadow-lg disabled:opacity-50"
                   style={{background: 'var(--color-primary)'}}>
                   Continue to Review →
                 </button>
+                {!isOpen && (
+                  <p className="text-sm text-red-600 text-center mt-3">
+                    Sorry, we&apos;re closed right now. Online orders are open {fmt(hours.open)} to {fmt(hours.close)} (Florida time).
+                  </p>
+                )}
               </>
             )}
 

@@ -54,16 +54,6 @@ export default function FeaturedItems({ onOrderClick }: FeaturedItemsProps) {
   }
 
   const handleItemClick = (item: MenuItem) => {
-    const locationId = localStorage.getItem('selectedLocationId')
-    if (!locationId) {
-      onOrderClick()
-      return
-    }
-    const orderType = localStorage.getItem('orderType')
-    if (!orderType) {
-      onOrderClick()
-      return
-    }
     setSelectedProduct({
       id: item.id,
       name: item.name,
@@ -76,13 +66,7 @@ export default function FeaturedItems({ onOrderClick }: FeaturedItemsProps) {
   }
 
   const handleViewMenu = () => {
-    const locationId = localStorage.getItem('selectedLocationId')
-    const orderType = localStorage.getItem('orderType')
-    if (locationId && orderType) {
-      router.push('/menu')
-    } else {
-      onOrderClick()
-    }
+    router.push('/menu')
   }
 
   // Hide the whole section until at least one item is marked popular

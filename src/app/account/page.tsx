@@ -124,7 +124,7 @@ export default function AccountPage() {
   const getBadges = () => [
     { icon: '🎉', name: 'First Order', earned: orderStats.total >= 1 },
     { icon: '🔥', name: '10 Orders', earned: orderStats.total >= 10 },
-    { icon: '🥙', name: 'Kebab Lover', earned: !!orderStats.favourite },
+    { icon: '🥙', name: 'Halal Foodie', earned: !!orderStats.favourite },
     { icon: '🦉', name: 'Night Owl', earned: hasNightOrder },
     { icon: '⭐', name: 'Top Rater', earned: hasRated },
     { icon: '💰', name: 'Big Spender', earned: orderStats.spent >= 500 },
@@ -269,7 +269,7 @@ export default function AccountPage() {
               <div className="h-2 rounded-full" style={{background:'#D4470C', width:`${progressPct}%`, transition:'width 1.2s ease'}} />
             </div>
             <div className="text-xs mb-2" style={{color:'#B8430A'}}>
-              {loyaltyPoints >= (loyaltySettings?.min_points_redeem || 100) ? '✅ Ready to redeem on next order!' : `${(loyaltySettings?.min_points_redeem || 100) - loyaltyPoints} more points to unlock redemption`}
+              {loyaltyPoints >= (loyaltySettings?.min_points_redeem || 100) ? '✅ Enough points to redeem. Redeeming at checkout is coming soon!' : `${(loyaltySettings?.min_points_redeem || 100) - loyaltyPoints} more points to unlock redemption`}
             </div>
             {orderStats.favourite && (
               <div className="text-xs pt-3" style={{borderTop:'1px solid #F58B4C', color:'#8A3206'}}>

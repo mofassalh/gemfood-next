@@ -46,14 +46,18 @@ export default function Footer() {
             </div>
             <p className="text-gray-400 text-sm leading-relaxed">{tagline}</p>
             <div className="flex gap-3 mt-6">
+              {facebook !== '#' && (
               <a href={facebook} target="_blank" rel="noopener noreferrer"
                 className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-orange-500 transition-colors">
                 <span className="text-sm">f</span>
               </a>
+              )}
+              {instagram !== '#' && (
               <a href={instagram} target="_blank" rel="noopener noreferrer"
                 className="w-9 h-9 rounded-full bg-gray-800 flex items-center justify-center hover:bg-orange-500 transition-colors">
                 <span className="text-sm">ig</span>
               </a>
+              )}
             </div>
           </div>
 

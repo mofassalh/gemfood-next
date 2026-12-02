@@ -3,8 +3,6 @@ import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
-import { createClient } from '@/lib/supabase'
-import { RESTAURANT_ID } from '@/lib/restaurant'
 
 function OrderConfirmedContent() {
   const searchParams = useSearchParams()
@@ -12,7 +10,6 @@ function OrderConfirmedContent() {
   const orderId = searchParams.get('id') || ''
   const [orderType, setOrderType] = useState<string>('pickup')
   const [locationName, setLocationName] = useState<string>('')
-  const [pointsEarned, setPointsEarned] = useState<number>(0)
 
   useEffect(() => {
     const savedType = localStorage.getItem('orderType')
@@ -20,57 +17,6 @@ function OrderConfirmedContent() {
     if (savedType) setOrderType(savedType)
     if (savedLocation) setLocationName(savedLocation)
 
-    const addPoints = async () => {
-      if (!orderId) return
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!user) return
-
-      const { data: existing } = await supabase
-        .from('loyalty_points')
-        .select('id')
-        .eq('order_id', orderId)
-        .single()
-      if (existing) return
-
-      const { data: order } = await supabase
-        .from('orders')
-        .select('total')
-        .eq('id', orderId)
-        .single()
-      if (!order) return
-
-      const { data: setting } = await supabase
-        .from('settings')
-        .select('value')
-        .eq('key', 'points_per_dollar')
-        .eq('restaurant_id', RESTAURANT_ID)
-        .single()
-      const ptsPerDollar = parseFloat(setting?.value || '1')
-      const pts = Math.floor(order.total * ptsPerDollar)
-      if (pts <= 0) return
-
-      await supabase.from('loyalty_points').insert({
-        user_id: user.id,
-        order_id: orderId,
-        points: pts,
-        type: 'earn',
-        description: `Order ${orderNumber} — earned ${pts} points`,
-        restaurant_id: RESTAURANT_ID,
-      })
-
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('total_points')
-        .eq('id', user.id)
-        .single()
-      const newTotal = (profile?.total_points || 0) + pts
-      await supabase.from('profiles').upsert({ id: user.id, total_points: newTotal })
-
-      setPointsEarned(pts)
-    }
-
-    addPoints()
   }, [orderId])
 
   const estTime = orderType === 'delivery' ? '30-45 minutes' : '15-20 minutes'
@@ -91,16 +37,17 @@ function OrderConfirmedContent() {
             Thank you! We'll start preparing your order right away.
           </p>
 
-          {pointsEarned > 0 && (
+          {(
+
             <div className="rounded-2xl p-4 mb-4 flex items-center gap-3"
               style={{ background: '#FFEEE2', border: '1px solid #F58B4C' }}>
               <span className="text-2xl">⭐</span>
               <div className="text-left">
                 <div className="font-semibold text-sm" style={{ color: '#8A3206' }}>
-                  You earned {pointsEarned} loyalty points!
+                  Loyalty points are on the way
                 </div>
                 <div className="text-xs mt-0.5" style={{ color: '#B8430A' }}>
-                  Keep ordering to unlock rewards
+                  Signed-in customers get points once the order is completed
                 </div>
               </div>
             </div>
