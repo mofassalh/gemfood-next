@@ -236,7 +236,7 @@ export default function CheckoutPage() {
     try {
       const supabaseClient = createClient()
       await supabaseClient.functions.invoke('order-confirmation', {
-        body: { order: { ...orderData, customer_email: form.email } },
+        body: { order_id: orderId },
       })
     } catch (e) { console.log('Email error (non-blocking):', e) }
 

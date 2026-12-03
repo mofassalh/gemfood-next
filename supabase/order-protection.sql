@@ -135,6 +135,7 @@ begin
   end if;
 
   new.items := new_items;
+  new.delivery_fee := fee;
   new.total := greatest(0, round(with_tax + fee - discount, 2));
   new.status := 'pending';
   new.payment_status := 'unpaid';   -- Stripe marks it 'paid' from the server once connected
@@ -189,6 +190,7 @@ create trigger award_points after update of status on public.orders
   for each row execute function public.award_points();
 
 alter table public.orders alter column payment_status set default 'unpaid';
+alter table public.orders add column if not exists confirmation_sent_at timestamptz;
 
 commit;
 
